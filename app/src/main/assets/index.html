@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>NoPop Jewel Grove</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;
+background:linear-gradient(180deg,#123f2a 0%,#1c6b3f 45%,#0d2f1e 100%);transition:background .6s}
+#app{position:relative;height:100dvh;max-width:680px;margin:0 auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 6px env(safe-area-inset-bottom)}
+.screen{flex:1;display:none;flex-direction:column;align-items:center;overflow:hidden}
+.screen.on{display:flex}
+/* ---------- NoPop badge ---------- */
+.badge{display:flex;align-items:center;gap:9px;background:rgba(0,0,0,.35);border:1.5px solid rgba(255,255,255,.35);
+border-radius:999px;padding:6px 16px 6px 8px;margin-top:16px;backdrop-filter:blur(4px)}
+.badge b{font-size:19px;letter-spacing:.5px}
+.badge span{font-size:12.5px;opacity:.92}
+.badge svg{flex:none}
+/* ---------- Menu ---------- */
+h1.title{margin:14px 0 2px;font-size:clamp(44px,13vw,64px);line-height:1.02;text-align:center;font-weight:900;letter-spacing:.5px;
+background:linear-gradient(180deg,#fffbe8 15%,#ffe27a 48%,#ffb52e 72%,#fff3b0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+filter:drop-shadow(0 3px 0 rgba(90,50,0,.55)) drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.sub{font-size:16px;opacity:.95;text-align:center;margin:4px 0 6px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.gems-row{display:flex;gap:10px;margin:16px 0 4px}
+.gems-row i{width:34px;height:34px;display:block;box-shadow:inset 0 -6px 10px rgba(0,0,0,.35),inset 0 6px 8px rgba(255,255,255,.55),0 4px 8px rgba(0,0,0,.4);animation:bob 2.2s ease-in-out infinite}
+.gems-row i:nth-child(2){animation-delay:.25s}.gems-row i:nth-child(3){animation-delay:.5s}
+.gems-row i:nth-child(4){animation-delay:.75s}.gems-row i:nth-child(5){animation-delay:1s}.gems-row i:nth-child(6){animation-delay:1.25s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.btn{appearance:none;border:none;cursor:pointer;color:#fff;font-family:inherit;font-weight:800;border-radius:18px;
+padding:16px 30px;font-size:20px;min-width:min(320px,86vw);margin:7px 0;text-shadow:0 1px 2px rgba(0,0,0,.45);
+background:linear-gradient(180deg,#7ee787,#2ea84f 55%,#1c7a38);box-shadow:0 6px 0 #0f5426,0 12px 22px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.6);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0f5426,0 6px 12px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.6)}
+.btn.alt{background:linear-gradient(180deg,#ffd97a,#f5a623 55%,#d97c06);box-shadow:0 6px 0 #8a4d00,0 12px 22px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.65)}
+.btn.alt:active{box-shadow:0 2px 0 #8a4d00,0 6px 12px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.65)}
+.btn.ghost{background:rgba(255,255,255,.14);box-shadow:0 4px 0 rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,.4);font-size:17px;padding:13px 24px}
+.btn.small{min-width:0;font-size:16px;padding:12px 20px}
+.stars-total{font-size:17px;font-weight:700;margin:12px 0 2px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.foot{margin-top:auto;padding:14px 0 16px;font-size:13px;opacity:.85;text-align:center}
+/* ---------- Level select ---------- */
+h2.head{margin:18px 0 2px;font-size:32px;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#levelScroll{flex:1;width:100%;overflow-y:auto;touch-action:pan-y;padding:6px 2px 10px;scrollbar-width:none}
+#levelScroll::-webkit-scrollbar{display:none}
+.theme-name{font-size:16px;font-weight:800;letter-spacing:.6px;margin:16px 4px 8px;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.level-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.lv{aspect-ratio:.92;border:none;border-radius:16px;cursor:pointer;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.10));box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 4px 10px rgba(0,0,0,.35)}
+.lv b{font-size:21px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.lv .st{font-size:11px;letter-spacing:1px;color:#ffe27a;text-shadow:0 1px 2px rgba(0,0,0,.6);min-height:13px}
+.lv.locked{opacity:.42;filter:grayscale(.8);cursor:default}
+.lv:active:not(.locked){transform:scale(.94)}
+/* ---------- How to play ---------- */
+.card{background:rgba(0,0,0,.32);border:1.5px solid rgba(255,255,255,.25);border-radius:22px;padding:18px 20px;margin:16px 0;width:min(430px,94vw);font-size:16px;line-height:1.5}
+.card p{margin:8px 0}.card b{color:#ffe27a}
+/* ---------- Game HUD (small, dimmed, corner-style) ---------- */
+#hud{width:100%;display:flex;align-items:center;gap:6px;padding:6px 2px 4px;font-size:13px}
+.pill{background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;font-weight:700;white-space:nowrap;opacity:.95}
+.pill b{color:#ffe27a;font-size:15px}
+#hud .sp{flex:1}
+.icon-btn{appearance:none;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.38);color:#fff;width:34px;height:34px;border-radius:12px;font-size:17px;cursor:pointer;flex:none}
+#goalBar{width:100%;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:0 2px 5px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#goalTrack{flex:1;height:9px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);overflow:hidden}
+#goalFill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#7ee787,#ffe27a);transition:width .35s}
+#collectPill{display:none;align-items:center;gap:6px}
+#collectDot{width:15px;height:15px;display:inline-block;box-shadow:inset 0 -3px 5px rgba(0,0,0,.35),inset 0 3px 4px rgba(255,255,255,.6)}
+/* ---------- Board ---------- */
+#boardWrap{width:min(calc(100vw - 12px),calc(100dvh - 112px),660px);aspect-ratio:1;margin:auto 0}
+#board{position:relative;width:100%;height:100%;border-radius:20px;padding:0;touch-action:none;
+background:rgba(8,32,18,.55);border:2px solid rgba(255,255,255,.28);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 2px 10px rgba(255,255,255,.15)}
+#board::before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+background:repeating-conic-gradient(rgba(255,255,255,.055) 0% 25%,transparent 0% 50%) 0 0/25% 25%}
+.tile{position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:0.55%;transition:transform .26s cubic-bezier(.3,.7,.4,1);will-change:transform;z-index:1}
+.tile .gem{position:relative;width:100%;height:100%;transition:transform .22s,opacity .22s;
+box-shadow:inset 0 -7px 11px rgba(0,0,0,.38),inset 0 7px 9px rgba(255,255,255,.5);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.tile .gem::after{content:"";position:absolute;left:16%;top:9%;width:34%;height:22%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-24deg);filter:blur(1px)}
+.tile.sel{z-index:3}
+.tile.sel .gem{transform:scale(1.14);outline:3px solid #fff;outline-offset:-1px;border-radius:14px;filter:drop-shadow(0 0 10px rgba(255,255,255,.9))}
+.tile.hint .gem{animation:hintPulse .7s ease-in-out 3}
+@keyframes hintPulse{50%{transform:scale(1.16)}}
+.tile.clearing{z-index:2}
+.tile.clearing .gem{transform:scale(1.35) rotate(14deg);opacity:0}
+.tile .stripe{position:absolute;left:6%;right:6%;top:43%;height:15%;background:rgba(255,255,255,.92);border-radius:99px;box-shadow:0 0 8px #fff;z-index:2}
+.tile .stripe.v{left:43%;right:auto;top:6%;bottom:6%;width:15%;height:auto}
+.tile .star-mark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,9vw,44px);color:#fff;text-shadow:0 0 9px #ffdf5e,0 2px 3px rgba(0,0,0,.5);z-index:2}
+#status{min-height:21px;font-size:14px;font-weight:800;text-align:center;padding:5px 0 1px;color:#ffeeb0;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+#gameFoot{display:none}
+/* ---------- End / pause screens ---------- */
+.big-stars{font-size:64px;letter-spacing:8px;margin:10px 0;color:rgba(255,255,255,.28);text-shadow:0 3px 8px rgba(0,0,0,.4)}
+.big-stars .lit{color:#ffd83d;text-shadow:0 0 22px rgba(255,216,61,.85),0 3px 0 rgba(140,90,0,.6)}
+.end-stats{font-size:19px;font-weight:700;text-align:center;line-height:1.65;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#pauseOverlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,20,12,.72);backdrop-filter:blur(5px);z-index:10;padding:20px}
+#pauseOverlay.on{display:flex}
+@media (max-height:640px){h1.title{font-size:42px}.gems-row i{width:26px;height:26px}.btn{padding:13px 24px;font-size:18px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- MENU -->
+  <section class="screen on" id="scr-menu">
+    <div class="badge" aria-label="NoPop">
+      <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="30" height="22" rx="5" fill="#fff"/><rect x="5" y="9" width="30" height="7" rx="3.5" fill="#f5a623"/><circle cx="29.5" cy="12.5" r="1.8" fill="#fff"/><rect x="10" y="21" width="13" height="3" rx="1.5" fill="#9db8a6"/><rect x="10" y="26" width="9" height="3" rx="1.5" fill="#c4d6ca"/><line x1="6" y1="34" x2="34" y2="6" stroke="#ff4d4d" stroke-width="4.5" stroke-linecap="round"/></svg>
+      <b>NoPop</b><span>No ads. No popups. Just play.</span>
+    </div>
+    <h1 class="title">Jewel<br>Grove</h1>
+    <div class="sub">Swap garden gems, grow cascades,<br>clear 30 levels across 5 gardens.</div>
+    <div class="gems-row" id="menuGems"></div>
+    <div class="stars-total" id="menuStars"></div>
+    <button class="btn" id="btnPlay">▶&nbsp; Play</button>
+    <button class="btn alt" id="btnLevels">Levels</button>
+    <button class="btn ghost" id="btnHow">How to play</button>
+    <button class="btn ghost" id="btnMuteMenu">Sound: On</button>
+    <div class="foot">Free forever · Works offline · No lives, no timers</div>
+  </section>
+
+  <!-- LEVEL SELECT -->
+  <section class="screen" id="scr-levels">
+    <h2 class="head">Choose a level</h2>
+    <div class="sub" id="levelsStars"></div>
+    <div id="levelScroll"></div>
+    <button class="btn ghost small" id="btnLevelsBack">← Menu</button>
+    <div style="height:14px"></div>
+  </section>
+
+  <!-- HOW TO PLAY -->
+  <section class="screen" id="scr-how">
+    <h2 class="head">How to play</h2>
+    <div class="card">
+      <p><b>Swap</b> two neighbouring gems — tap one then its neighbour, or swipe. Line up <b>3 or more</b> of a kind to clear them.</p>
+      <p>Each gem shape is different, so you can play by shape as well as colour.</p>
+      <p><b>Match 4</b> to grow a striped gem — match it (or tap it twice) to blast a whole row or column.</p>
+      <p><b>Match 5</b> to grow a star gem — swap it with any gem to clear every gem of that colour.</p>
+      <p>Reach the <b>score target</b> and any <b>collect goal</b> before your moves run out. Cascades multiply your score, and spare moves earn bonus points and stars.</p>
+      <p>No lives, no energy, no ads — retry any level any time. Stuck? Wait a few seconds and two gems will wiggle as a hint.</p>
+    </div>
+    <button class="btn" id="btnHowBack">Got it!</button>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="scr-game">
+    <div id="hud">
+      <span class="pill" id="hudLevel">Level 1</span>
+      <span class="pill">Moves <b id="hudMoves">20</b></span>
+      <span class="sp"></span>
+      <button class="icon-btn" id="btnMute" aria-label="Toggle sound">♪</button>
+      <button class="icon-btn" id="btnPause" aria-label="Pause">❚❚</button>
+    </div>
+    <div id="goalBar">
+      <span id="goalText">0 / 3,000</span>
+      <div id="goalTrack"><div id="goalFill"></div></div>
+      <span class="pill" id="collectPill"><i id="collectDot"></i><span id="collectText">0/12</span></span>
+    </div>
+    <div id="boardWrap"><div id="board"></div></div>
+    <div id="status"></div>
+    <div id="gameFoot">Swipe or tap two neighbours · match 4 = line blast · match 5 = star</div>
+  </section>
+
+  <!-- END OF LEVEL (shown only after play ends) -->
+  <section class="screen" id="scr-end">
+    <div style="height:6vh"></div>
+    <h2 class="head" id="endTitle">Level complete!</h2>
+    <div class="big-stars" id="endStars"></div>
+    <div class="end-stats" id="endStats"></div>
+    <div style="height:18px"></div>
+    <button class="btn" id="btnNext">Next level →</button>
+    <button class="btn alt" id="btnRetry">↻ Play again</button>
+    <button class="btn ghost" id="btnEndLevels">Levels</button>
+    <button class="btn ghost" id="btnEndMenu">Menu</button>
+    <div class="foot">No ads. No popups. Just play.</div>
+  </section>
+
+  <!-- PAUSE (only when the player taps pause) -->
+  <div id="pauseOverlay">
+    <h2 class="head">Paused</h2>
+    <div class="sub" id="pauseInfo"></div>
+    <div style="height:14px"></div>
+    <button class="btn" id="btnResume">▶ Resume</button>
+    <button class="btn alt" id="btnRestart">↻ Restart level</button>
+    <button class="btn ghost" id="btnPauseLevels">Levels</button>
+    <button class="btn ghost" id="btnQuit">Quit to menu</button>
+  </div>
+</div>
+<script>
+"use strict";
+/*PURE-START*/
+/* ---- Pure game logic: no DOM access, extracted and unit-tested in Node ---- */
+var COLS=8, ROWS=8;
+/* Gem colours 0..5. Each also has a distinct shape (see SHAPES) for accessibility. */
+var GEM_NAMES=["Ruby","Amber","Fern","Lagoon","Violet","Blossom"];
+var THEMES=[
+ {name:"Dawn Meadow",       bg:"linear-gradient(180deg,#7a4a12 0%,#b97a1e 38%,#3f6b2a 78%,#22471a 100%)",
+  palette:[["#ff8a7a","#d81f26"],["#ffd97a","#f08c00"],["#a7e88a","#2e9e44"],["#8ad8ff","#1677c8"],["#d3a6ff","#7b2fd4"],["#ffb3d9","#e84393"]]},
+ {name:"Fern Hollow",       bg:"linear-gradient(180deg,#0d3b2e 0%,#14634a 45%,#0a2e22 100%)",
+  palette:[["#ff9a8a","#c81e2b"],["#ffe08a","#e07b00"],["#8fe8b0","#159947"],["#7ae0d4","#0b8a8a"],["#c4a6ff","#6a2fc0"],["#ffc2e0","#d63384"]]},
+ {name:"Blossom Terrace",   bg:"linear-gradient(180deg,#5c1f4d 0%,#93316e 42%,#3c5a2e 100%)",
+  palette:[["#ff8fa3","#d81f4b"],["#ffd97a","#f08c00"],["#b5e88a","#3da33d"],["#8ad8ff","#1a6fd4"],["#e0a6ff","#9333d4"],["#fff0f6","#f06595"]]},
+ {name:"Twilight Orchard",  bg:"linear-gradient(180deg,#1c1f4d 0%,#3d2a6b 45%,#17351f 100%)",
+  palette:[["#ff8a7a","#c81e2b"],["#ffcf6e","#e07b00"],["#8fe88a","#1f9e44"],["#7ab8ff","#2456d6"],["#c99aff","#7b2fd4"],["#ffb3d9","#d63384"]]},
+ {name:"Starlit Conservatory",bg:"linear-gradient(180deg,#081426 0%,#123a5c 48%,#0d3325 100%)",
+  palette:[["#ffa08a","#d81f26"],["#ffe68a","#f0a000"],["#a7f0b0","#17a34a"],["#8ae8ff","#0b7fc8"],["#d9b3ff","#8433e0"],["#ffc7e3","#e84393"]]}
+];
+/* 30 levels: 5 themes x 6. Difficulty ramps via colour count, moves and goals.
+   type: "score" | "collect" | "both". Targets are deliberately forgiving. */
+function makeLevels(){
+  var out=[];
+  for(var i=0;i<30;i++){
+    var theme=Math.floor(i/6), step=i%6;
+    var colors=theme<1?4:(theme<3?5:6);
+    if(theme===0&&step>=4)colors=5;
+    if(theme===2&&step>=4)colors=6;
+    var moves=26-theme*2-(step>=4?1:0);           /* 26 .. 17 */
+    var type=(i%3===0)?"score":((i%3===1)?"collect":"both");
+    var perMove=150+theme*18+step*6;              /* expected score pace */
+    var target=Math.round(moves*perMove/100)*100;
+    if(type==="collect")target=Math.round(target*0.55/100)*100;
+    if(type==="both")target=Math.round(target*0.8/100)*100;
+    var collectColor=(i*2+1)%colors;
+    var collectCount=type==="score"?0:Math.round(moves*(0.5+theme*0.07+step*0.01)); /* ~13..16, scaled to moves */
+    out.push({n:i+1,theme:theme,themeName:THEMES[theme].name,colors:colors,
+      moves:moves,type:type,target:target,
+      collectColor:collectColor,collectCount:collectCount});
+  }
+  return out;
+}
+var LEVELS=makeLevels();
+function idx(r,c){return r*COLS+c;}
+function inBoard(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS;}
+/* board: array of 64 cells {c:colour (-1 = star gem), s:special 0/1 row/2 col/3 star} or null */
+function findMatches(board){
+  var groups=[],r,c,len,start,cell;
+  for(r=0;r<ROWS;r++){ c=0;
+    while(c<COLS){ cell=board[idx(r,c)];
+      if(!cell||cell.c<0){c++;continue;}
+      start=c; while(c<COLS&&board[idx(r,c)]&&board[idx(r,c)].c===cell.c)c++;
+      len=c-start;
+      if(len>=3){var cells=[];for(var k=start;k<c;k++)cells.push(idx(r,k));
+        groups.push({cells:cells,dir:"h",color:cell.c,len:len});}
+    }
+  }
+  for(c=0;c<COLS;c++){ r=0;
+    while(r<ROWS){ cell=board[idx(r,c)];
+      if(!cell||cell.c<0){r++;continue;}
+      start=r; while(r<ROWS&&board[idx(r,c)]&&board[idx(r,c)].c===cell.c)r++;
+      len=r-start;
+      if(len>=3){var cells2=[];for(var k2=start;k2<r;k2++)cells2.push(idx(k2,c));
+        groups.push({cells:cells2,dir:"v",color:cell.c,len:len});}
+    }
+  }
+  return groups;
+}
+function swapCells(board,a,b){var t=board[a];board[a]=board[b];board[b]=t;}
+function hasPossibleMove(board){
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+    var a=idx(r,c); if(!board[a])continue;
+    if(board[a].s===3)return true; /* star gem can always be swapped */
+    var dirs=[[0,1],[1,0]];
+    for(var d=0;d<2;d++){
+      var r2=r+dirs[d][0],c2=c+dirs[d][1]; if(!inBoard(r2,c2))continue;
+      var b=idx(r2,c2); if(!board[b])continue;
+      if(board[b].s===3)return true;
+      swapCells(board,a,b);
+      var ok=findMatches(board).length>0;
+      swapCells(board,a,b);
+      if(ok)return true;
+    }
+  }
+  return false;
+}
+function findHint(board){
+  for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+    var a=idx(r,c); if(!board[a])continue;
+    var dirs=[[0,1],[1,0]];
+    for(var d=0;d<2;d++){
+      var r2=r+dirs[d][0],c2=c+dirs[d][1]; if(!inBoard(r2,c2))continue;
+      var b=idx(r2,c2); if(!board[b])continue;
+      if(board[a].s===3||board[b].s===3)return[a,b];
+      swapCells(board,a,b);
+      var ok=findMatches(board).length>0;
+      swapCells(board,a,b);
+      if(ok)return[a,b];
+    }
+  }
+  return null;
+}
+/* Fresh board: no ready-made matches, at least one legal move. rng: ()->[0,1) */
+function generateBoard(colors,rng){
+  rng=rng||Math.random;
+  for(var attempt=0;attempt<200;attempt++){
+    var board=new Array(COLS*ROWS);
+    for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+      var banned={};
+      if(c>=2&&board[idx(r,c-1)].c===board[idx(r,c-2)].c)banned[board[idx(r,c-1)].c]=1;
+      if(r>=2&&board[idx(r-1,c)].c===board[idx(r-2,c)].c)banned[board[idx(r-1,c)].c]=1;
+      var choices=[];for(var k=0;k<colors;k++)if(!banned[k])choices.push(k);
+      board[idx(r,c)]={c:choices[Math.floor(rng()*choices.length)],s:0};
+    }
+    if(hasPossibleMove(board))return board;
+  }
+  return board; /* practically unreachable */
+}
+function goalsMet(level,score,collected){
+  if(score<level.target)return false;
+  if(level.collectCount>0&&collected<level.collectCount)return false;
+  return true;
+}
+/* Stars: 1 for winning, +1 for a strong score or many spare moves, +1 for excellent. */
+function calcStars(level,score,movesLeft,won){
+  if(!won)return 0;
+  var stars=1;
+  if(score>=level.target*1.45||movesLeft>=6)stars++;
+  if(score>=level.target*1.9||movesLeft>=11)stars++;
+  return Math.min(3,stars);
+}
+/* Expand a clearing set through line/star specials caught in it (chain reactions).
+   Returns the full set of board indexes to clear. */
+function expandBlasts(board,clearSet){
+  var queue=Object.keys(clearSet).map(Number),seen={};
+  while(queue.length){
+    var i=queue.pop(); if(seen[i])continue; seen[i]=1;
+    var cell=board[i]; if(!cell)continue;
+    var r=Math.floor(i/COLS),c=i%COLS,j;
+    if(cell.s===1){for(j=0;j<COLS;j++){var a=idx(r,j);if(!clearSet[a]){clearSet[a]=1;queue.push(a);}}}
+    else if(cell.s===2){for(j=0;j<ROWS;j++){var b=idx(j,c);if(!clearSet[b]){clearSet[b]=1;queue.push(b);}}}
+    else if(cell.s===3){
+      var counts={},best=-1,bestN=-1;
+      for(j=0;j<board.length;j++)if(board[j]&&board[j].c>=0){counts[board[j].c]=(counts[board[j].c]||0)+1;}
+      for(var col in counts)if(counts[col]>bestN){bestN=counts[col];best=+col;}
+      for(j=0;j<board.length;j++)if(board[j]&&board[j].c===best&&!clearSet[j]){clearSet[j]=1;queue.push(j);}
+    }
+  }
+  return clearSet;
+}
+/*PURE-END*/
+
+/* ---- Shapes per colour: distinct silhouette + colour (accessibility) ---- */
+var SHAPES=[
+ "border-radius:50%",                                                              /* Ruby circle */
+ "clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)",                               /* Amber diamond */
+ "clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)",               /* Fern hexagon */
+ "border-radius:50% 50% 50% 6px",                                                  /* Lagoon leaf */
+ "clip-path:polygon(50% 0,98% 38%,79% 100%,21% 100%,2% 38%)",                      /* Violet pentagon */
+ "border-radius:22%"                                                               /* Blossom rounded square */
+];
+function $(id){return document.getElementById(id);}
+function fmt(n){return n.toLocaleString("en-GB");}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+
+/* ---- Save ---- */
+var SAVE_KEY="jewelGroveSaveV1";
+var save={unlocked:1,stars:{},best:{},muted:false};
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);
+  save.unlocked=Math.min(30,Math.max(1,p.unlocked||1));save.stars=p.stars||{};
+  save.best=p.best||{};save.muted=!!p.muted;}}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+function totalStars(){var t=0;for(var k in save.stars)t+=save.stars[k];return t;}
+
+/* ---- Sound (synthesized, no files) ---- */
+var audioCtx=null;
+function tone(freq,dur,type,vol,when){
+  if(save.muted)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var t=audioCtx.currentTime+(when||0);
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.14,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sndSwap(){tone(420,0.09,"triangle",0.10);tone(560,0.09,"triangle",0.08,0.05);}
+function sndBad(){tone(170,0.16,"sawtooth",0.05);}
+function sndClear(cascade,n){var base=520*Math.pow(1.12,cascade-1);
+  for(var i=0;i<Math.min(n,6);i++)tone(base*Math.pow(1.26,i),0.16,"sine",0.13,i*0.045);}
+function sndSpecial(){[660,880,1100,1320].forEach(function(f,i){tone(f,0.2,"triangle",0.13,i*0.07);});}
+function sndWin(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,0.32,"triangle",0.15,i*0.12);});}
+function sndLose(){[392,330,262].forEach(function(f,i){tone(f,0.3,"sine",0.12,i*0.16);});}
+function sndTap(){tone(700,0.06,"sine",0.07);}
+
+/* ---- Screens ---- */
+var screens=["menu","levels","how","game","end"];
+function show(name){
+  screens.forEach(function(s){$("scr-"+s).classList.toggle("on",s===name);});
+  $("pauseOverlay").classList.remove("on");
+  if(name==="menu")refreshMenu();
+  if(name==="levels")buildLevelSelect();
+}
+function badgeGems(){
+  var pal=THEMES[1].palette,html="";
+  for(var i=0;i<6;i++)html+='<i style="'+SHAPES[i]+';background:linear-gradient(160deg,'+pal[i][0]+','+pal[i][1]+')"></i>';
+  $("menuGems").innerHTML=html;
+}
+function refreshMenu(){
+  document.body.style.background=THEMES[1].bg;
+  $("menuStars").textContent="★ "+totalStars()+" / 90   ·   Level "+save.unlocked+" of 30 unlocked";
+  $("btnPlay").innerHTML="▶&nbsp; Play level "+save.unlocked;
+  $("btnMuteMenu").textContent="Sound: "+(save.muted?"Off":"On");
+  $("btnMute").textContent=save.muted?"✕":"♪";
+}
+function buildLevelSelect(){
+  document.body.style.background=THEMES[1].bg;
+  $("levelsStars").textContent="★ "+totalStars()+" / 90 stars";
+  var html="";
+  for(var t=0;t<5;t++){
+    html+='<div class="theme-name">'+(t+1)+" · "+THEMES[t].name+"</div><div class=\"level-grid\">";
+    for(var s=0;s<6;s++){
+      var lv=LEVELS[t*6+s],locked=lv.n>save.unlocked,st=save.stars[lv.n]||0;
+      var stars=locked?"🔒":("★★★".slice(0,st)+"☆☆☆".slice(0,3-st));
+      html+='<button class="lv'+(locked?" locked":"")+'" data-lv="'+lv.n+'" '+(locked?"disabled":"")+
+        ' style="background:linear-gradient(160deg,'+THEMES[t].palette[s][0]+'cc,'+THEMES[t].palette[s][1]+'cc)">'+
+        "<b>"+lv.n+'</b><span class="st">'+stars+"</span></button>";
+    }
+    html+="</div>";
+  }
+  $("levelScroll").innerHTML=html;
+  Array.prototype.forEach.call($("levelScroll").querySelectorAll(".lv:not(.locked)"),function(b){
+    b.addEventListener("click",function(){sndTap();startLevel(+b.getAttribute("data-lv"));});
+  });
+}
+
+/* ---- Game state ---- */
+var G=null,nextId=1,hintTimer=null;
+function makeGem(c,s){return{id:nextId++,c:c,s:s||0,el:null};}
+function startLevel(n){
+  var level=LEVELS[n-1];
+  var data=generateBoard(level.colors,Math.random);
+  G={level:level,board:data.map(function(d){return makeGem(d.c,d.s);}),
+     score:0,collected:0,movesLeft:level.moves,selected:-1,busy:false,over:false};
+  document.body.style.background=THEMES[level.theme].bg;
+  show("game");
+  $("board").innerHTML="";
+  G.board.forEach(function(g,i){createTile(g,i);placeTile(g,i,true);});
+  void $("board").offsetWidth;
+  requestAnimationFrame(function(){G.board.forEach(function(g,i){placeTile(g,i,false);});});
+  updateHUD();
+  setStatus(level.themeName+" · "+goalDescription(level));
+  armHint();
+}
+function goalDescription(level){
+  var s="Score "+fmt(level.target);
+  if(level.collectCount>0)s+=" · collect "+level.collectCount+" "+GEM_NAMES[level.collectColor];
+  return s+" in "+level.moves+" moves";
+}
+function setStatus(t){$("status").textContent=t;}
+function updateHUD(){
+  var lv=G.level;
+  $("hudLevel").textContent="Level "+lv.n;
+  $("hudMoves").textContent=G.movesLeft;
+  $("hudMoves").style.color=G.movesLeft<=5?"#ff9a8a":"";
+  $("goalText").textContent=fmt(G.score)+" / "+fmt(lv.target);
+  var pct=Math.min(100,G.score/lv.target*100);
+  if(lv.collectCount>0)pct=Math.min(pct,G.collected/lv.collectCount*100);
+  $("goalFill").style.width=pct+"%";
+  var cp=$("collectPill");
+  if(lv.collectCount>0){
+    cp.style.display="inline-flex";
+    var pal=THEMES[lv.theme].palette[lv.collectColor];
+    $("collectDot").style.cssText=SHAPES[lv.collectColor]+";background:linear-gradient(160deg,"+pal[0]+","+pal[1]+")";
+    $("collectText").textContent=Math.min(G.collected,lv.collectCount)+"/"+lv.collectCount;
+  }else cp.style.display="none";
+}
+function createTile(g,i){
+  var tile=document.createElement("div");tile.className="tile";tile.dataset.id=g.id;
+  var gem=document.createElement("div");gem.className="gem";
+  styleGem(g,gem);tile.appendChild(gem);g.el=tile;$("board").appendChild(tile);
+}
+function styleGem(g,gem){
+  gem=gem||g.el.firstChild;
+  var pal=THEMES[G.level.theme].palette;
+  var extra="";
+  if(g.s===3||g.c<0){
+    gem.style.cssText="border-radius:50%;background:conic-gradient(#ff5e5e,#ffb52e,#ffe27a,#5ee787,#4db8ff,#b36bff,#ff5e5e)";
+    extra='<span class="star-mark">★</span>';
+  }else{
+    gem.style.cssText=SHAPES[g.c]+";background:linear-gradient(160deg,"+pal[g.c][0]+","+pal[g.c][1]+")";
+    if(g.s===1)extra='<span class="stripe"></span>';
+    if(g.s===2)extra='<span class="stripe v"></span>';
+  }
+  gem.innerHTML=extra;
+}
+function placeTile(g,i,above){
+  var r=Math.floor(i/COLS),c=i%COLS;
+  var y=above?r-ROWS:r;
+  g.el.style.transform="translate("+(c*100)+"%, "+(y*100)+"%)";
+}
+function renderAll(){G.board.forEach(function(g,i){if(g)placeTile(g,i,false);});}
+function wait(ms){return new Promise(function(res){setTimeout(res,ms);});}
+function armHint(){
+  clearTimeout(hintTimer);
+  hintTimer=setTimeout(function(){
+    if(!G||G.busy||G.over)return;
+    var h=findHint(G.board);if(!h)return;
+    h.forEach(function(i){if(G.board[i])G.board[i].el.classList.add("hint");});
+    setTimeout(function(){h.forEach(function(i){if(G.board[i])G.board[i].el.classList.remove("hint");});},2200);
+  },7000);
+}
+
+/* ---- Swapping and cascade resolution ---- */
+function clearSelection(){
+  if(G.selected>=0&&G.board[G.selected])G.board[G.selected].el.classList.remove("sel");
+  G.selected=-1;
+}
+function select(i){
+  clearSelection();G.selected=i;
+  if(G.board[i])G.board[i].el.classList.add("sel");
+  sndTap();
+}
+async function trySwap(a,b){
+  if(!G||G.busy||G.over||a===b)return;
+  clearTimeout(hintTimer);clearSelection();
+  G.busy=true;
+  var ga=G.board[a],gb=G.board[b];
+  swapCells(G.board,a,b);renderAll();sndSwap();buzz(12);
+  await wait(280);
+  var starSwap=ga.s===3||gb.s===3;
+  var lineSwap=ga.s===1||ga.s===2||gb.s===1||gb.s===2;
+  var matches=findMatches(G.board);
+  if(!starSwap&&!lineSwap&&matches.length===0){
+    swapCells(G.board,a,b);renderAll();sndBad();buzz(30);
+    setStatus("No match — try another swap");
+    await wait(280);G.busy=false;armHint();return;
+  }
+  G.movesLeft--;updateHUD();
+  var initial={};
+  if(starSwap){
+    var other=ga.s===3?gb:ga,starIdx=ga.s===3?b:a;
+    initial[starIdx]=1;
+    if(other.s===3){ /* two stars: clear the whole board */
+      for(var i=0;i<64;i++)initial[i]=1;
+    }else{
+      for(var j=0;j<64;j++)if(G.board[j]&&G.board[j].c===other.c)initial[j]=1;
+    }
+    setStatus("Star blast!");sndSpecial();buzz(60);
+  }else if(lineSwap&&matches.length===0){
+    initial[ga.s?b:a]=1; /* the striped gem now sitting at its new cell */
+    if(ga.s&&gb.s)initial[a]=1;
+    setStatus("Line blast!");sndSpecial();buzz(50);
+  }
+  await resolveBoard(initial,[a,b]);
+  finishTurn();
+}
+async function activateSpecial(i){
+  /* Double-tap a striped/star gem to fire it (costs a move). */
+  if(!G||G.busy||G.over)return;
+  var g=G.board[i];if(!g||!g.s)return;
+  clearTimeout(hintTimer);clearSelection();G.busy=true;
+  G.movesLeft--;updateHUD();
+  var initial={};initial[i]=1;
+  setStatus(g.s===3?"Star blast!":"Line blast!");sndSpecial();buzz(50);
+  await resolveBoard(initial,[i]);
+  finishTurn();
+}
+async function resolveBoard(initialClear,swapped){
+  var cascade=1,pending=initialClear||{};
+  while(true){
+    var matches=findMatches(G.board);
+    var hasPending=Object.keys(pending).length>0;
+    if(matches.length===0&&!hasPending)break;
+    /* Decide special gems created by match-4 / match-5 groups. */
+    var creations={}; /* index -> special kind */
+    matches.forEach(function(m){
+      if(m.len<4)return;
+      var at=m.cells[Math.floor(m.len/2)];
+      for(var k=0;k<m.cells.length;k++)
+        if(swapped.indexOf(m.cells[k])>=0){at=m.cells[k];break;}
+      creations[at]=m.len>=5?3:(m.dir==="h"?1:2);
+    });
+    var clearSet={};
+    matches.forEach(function(m){m.cells.forEach(function(i){
+      if(!(i in creations))clearSet[i]=1;});});
+    Object.keys(pending).forEach(function(i){clearSet[i]=1;});
+    /* A creation cell caught by a blast still transforms instead of clearing. */
+    expandBlasts(G.board,clearSet);
+    Object.keys(creations).forEach(function(i){delete clearSet[i];});
+    var cleared=Object.keys(clearSet).map(Number);
+    if(cleared.length===0&&Object.keys(creations).length===0)break;
+    /* Score + collect */
+    var gained=cleared.length*60*cascade;
+    matches.forEach(function(m){gained+=(m.len-3)*150*cascade;});
+    G.score+=gained;
+    cleared.forEach(function(i){
+      var g=G.board[i];
+      if(g&&G.level.collectCount>0&&g.c===G.level.collectColor)G.collected++;
+    });
+    if(cascade>1)setStatus("Cascade ×"+cascade+"  +"+fmt(gained));
+    else if(Object.keys(creations).length)setStatus(creations[Object.keys(creations)[0]]===3?
+      "Star gem grown — swap it with any gem!":"Striped gem grown — match it to blast!");
+    sndClear(cascade,cleared.length);buzz(cascade>1?35:18);
+    /* Animate creations transforming, cleared gems popping. */
+    Object.keys(creations).forEach(function(i){
+      var g=G.board[i];g.s=creations[i];if(g.s===3)g.c=-1;styleGem(g);
+      g.el.classList.add("sel");setTimeout(function(){g.el.classList.remove("sel");},320);
+    });
+    cleared.forEach(function(i){if(G.board[i])G.board[i].el.classList.add("clearing");});
+    updateHUD();
+    await wait(300);
+    cleared.forEach(function(i){
+      if(G.board[i]){G.board[i].el.remove();G.board[i]=null;}
+    });
+    applyGravity();
+    renderAll();
+    await wait(320);
+    pending={};swapped=[];cascade++;
+  }
+}
+function applyGravity(){
+  for(var c=0;c<COLS;c++){
+    var stack=[];
+    for(var r=ROWS-1;r>=0;r--){var g=G.board[idx(r,c)];if(g)stack.push(g);}
+    var missing=ROWS-stack.length;
+    for(var r2=ROWS-1;r2>=0;r2--){
+      var pos=ROWS-1-r2;
+      if(pos<stack.length){G.board[idx(r2,c)]=stack[pos];}
+      else{
+        var ng=makeGem(Math.floor(Math.random()*G.level.colors),0);
+        G.board[idx(r2,c)]=ng;createTile(ng,idx(r2,c));
+        placeTile(ng,idx(r2,c),true); void ng.el.offsetWidth; /* start above, then fall */
+        (function(gem,i){requestAnimationFrame(function(){placeTile(gem,i,false);});})(ng,idx(r2,c));
+      }
+    }
+    void missing;
+  }
+}
+function reshuffle(){
+  var cells=G.board.slice();
+  for(var attempt=0;attempt<300;attempt++){
+    for(var i=cells.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));var t=cells[i];cells[i]=cells[j];cells[j]=t;
+    }
+    if(findMatches(cells).length===0&&hasPossibleMove(cells)){
+      G.board=cells;renderAll();return true;
+    }
+  }
+  /* Fallback (practically unreachable): fresh plain board. */
+  var data=generateBoard(G.level.colors,Math.random);
+  $("board").innerHTML="";
+  G.board=data.map(function(d){return makeGem(d.c,d.s);});
+  G.board.forEach(function(g,i){createTile(g,i);placeTile(g,i,false);});
+  return true;
+}
+function finishTurn(){
+  G.busy=false;
+  if(goalsMet(G.level,G.score,G.collected)){endLevel(true);return;}
+  if(G.movesLeft<=0){endLevel(false);return;}
+  if(!hasPossibleMove(G.board)){
+    setStatus("No moves left — reshuffling the grove…");
+    reshuffle();buzz(25);
+  }
+  updateHUD();armHint();
+}
+function endLevel(won){
+  G.over=true;clearTimeout(hintTimer);
+  var lv=G.level,bonus=0;
+  if(won){bonus=G.movesLeft*100;G.score+=bonus;}
+  var stars=calcStars(lv,G.score,G.movesLeft,won);
+  if(G.score>(save.best[lv.n]||0))save.best[lv.n]=G.score;
+  if(won){
+    if(stars>(save.stars[lv.n]||0))save.stars[lv.n]=stars;
+    if(lv.n===save.unlocked&&save.unlocked<30)save.unlocked++;
+    sndWin();buzz([40,60,40,60,90]);
+  }else{sndLose();buzz(80);}
+  persist();
+  $("endTitle").textContent=won?
+    (lv.n===30?"You cleared the whole grove! 🎉":"Level "+lv.n+" complete! 🎉"):
+    "Out of moves";
+  $("endStars").innerHTML=[1,2,3].map(function(k){
+    return '<span class="'+(k<=stars?"lit":"")+'">★</span>';}).join("");
+  var lines=[];
+  lines.push("Score <b>"+fmt(G.score)+"</b> / "+fmt(lv.target));
+  if(lv.collectCount>0)lines.push(GEM_NAMES[lv.collectColor]+" collected <b>"+
+    Math.min(G.collected,lv.collectCount)+" / "+lv.collectCount+"</b>");
+  if(won&&bonus>0)lines.push("Spare-move bonus <b>+"+fmt(bonus)+"</b>");
+  lines.push("Best score <b>"+fmt(save.best[lv.n]||0)+"</b>");
+  if(!won)lines.push("No lives lost — just try again!");
+  $("endStats").innerHTML=lines.join("<br>");
+  $("btnNext").style.display=(won&&lv.n<30)?"":"none";
+  show("end");
+}
+
+/* ---- Input: tap-tap and swipe ---- */
+var pointer=null;
+function cellFromEvent(e){
+  var rect=$("board").getBoundingClientRect();
+  var c=Math.floor((e.clientX-rect.left)/rect.width*COLS);
+  var r=Math.floor((e.clientY-rect.top)/rect.height*ROWS);
+  if(!inBoard(r,c))return -1;
+  return idx(r,c);
+}
+$("board").addEventListener("pointerdown",function(e){
+  e.preventDefault();
+  if(!G||G.busy||G.over)return;
+  var i=cellFromEvent(e);if(i<0)return;
+  pointer={i:i,x:e.clientX,y:e.clientY,swiped:false};
+});
+$("board").addEventListener("pointermove",function(e){
+  if(!pointer||pointer.swiped||!G||G.busy||G.over)return;
+  var dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<26)return;
+  var r=Math.floor(pointer.i/COLS),c=pointer.i%COLS;
+  if(Math.abs(dx)>Math.abs(dy))c+=dx>0?1:-1;else r+=dy>0?1:-1;
+  pointer.swiped=true;
+  if(inBoard(r,c))trySwap(pointer.i,idx(r,c));
+});
+function pointerEnd(e){
+  if(!pointer)return;
+  var wasSwipe=pointer.swiped,i=pointer.i;pointer=null;
+  if(wasSwipe||!G||G.busy||G.over)return;
+  var j=cellFromEvent(e);if(j<0)j=i;
+  if(G.selected<0){select(j);return;}
+  if(j===G.selected){
+    var g=G.board[j];
+    if(g&&g.s)activateSpecial(j);else clearSelection();
+    return;
+  }
+  var r1=Math.floor(G.selected/COLS),c1=G.selected%COLS;
+  var r2=Math.floor(j/COLS),c2=j%COLS;
+  if(Math.abs(r1-r2)+Math.abs(c1-c2)===1)trySwap(G.selected,j);
+  else select(j);
+}
+$("board").addEventListener("pointerup",pointerEnd);
+$("board").addEventListener("pointercancel",function(){pointer=null;});
+document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+
+/* ---- Buttons ---- */
+$("btnPlay").addEventListener("click",function(){sndTap();startLevel(save.unlocked);});
+$("btnLevels").addEventListener("click",function(){sndTap();show("levels");});
+$("btnHow").addEventListener("click",function(){sndTap();show("how");});
+$("btnHowBack").addEventListener("click",function(){sndTap();show("menu");});
+$("btnLevelsBack").addEventListener("click",function(){sndTap();show("menu");});
+function toggleMute(){
+  save.muted=!save.muted;persist();refreshMenu();
+  $("btnMute").textContent=save.muted?"✕":"♪";
+  if(!save.muted)sndTap();
+}
+$("btnMuteMenu").addEventListener("click",toggleMute);
+$("btnMute").addEventListener("click",toggleMute);
+$("btnPause").addEventListener("click",function(){
+  if(!G||G.over||G.busy)return;
+  $("pauseInfo").textContent="Level "+G.level.n+" · "+G.level.themeName+" · "+goalDescription(G.level);
+  $("pauseOverlay").classList.add("on");sndTap();
+});
+$("btnResume").addEventListener("click",function(){$("pauseOverlay").classList.remove("on");sndTap();armHint();});
+$("btnRestart").addEventListener("click",function(){sndTap();startLevel(G.level.n);});
+$("btnPauseLevels").addEventListener("click",function(){sndTap();show("levels");});
+$("btnQuit").addEventListener("click",function(){sndTap();show("menu");});
+$("btnNext").addEventListener("click",function(){sndTap();startLevel(Math.min(30,G.level.n+1));});
+$("btnRetry").addEventListener("click",function(){sndTap();startLevel(G.level.n);});
+$("btnEndLevels").addEventListener("click",function(){sndTap();show("levels");});
+$("btnEndMenu").addEventListener("click",function(){sndTap();show("menu");});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&G&&$("scr-game").classList.contains("on"))
+    $("pauseOverlay").classList.toggle("on");
+});
+
+badgeGems();
+refreshMenu();
+show("menu");
+</script>
+</body>
+</html>
